@@ -192,7 +192,11 @@ Public content items are rendered relative to the starter home item. For
 example, a CMS item stored at the canonical path
 `/templar/content/home/articles/hello-world` is available publicly at
 `/articles/hello-world`. Unknown public paths return an HTML `404` page. The API
-discovery document is available at `/api/v1`.
+discovery document is available at `/api/v1`. It remains public and content-free;
+links reflect the caller's existing permissions. Anonymous and restricted
+accounts receive the self link, delivery callers also receive content-root
+children, and unrestricted administrators receive the full set of authoring
+links (including OpenAPI when enabled). Unavailable links are omitted.
 
 The public shell also renders a navigation menu from the direct children of the
 starter home item. Each link uses a path relative to the public home root and

@@ -40,14 +40,15 @@ Future hardening:
 
 ### Credential-Aware API Discovery
 
-Status: Future
+Status: Completed (2026-11-28)
 
-`GET /api/v1` remains content-free and public, but its discovery links include
-administrator-only templates, workspace branches, creation operations, and
-OpenAPI for delivery callers. The target routes correctly enforce permissions.
-Filter these links by account eligibility or describe their required permissions,
-with a key-only discovery-response regression. Identified as a minor follow-up
-in the 2026-10-30 delivery-key review.
+`GET /api/v1` remains content-free and public. It now evaluates the existing
+ReadContent and AuthorContent policies to omit unavailable links: delivery
+callers receive read discovery, unrestricted administrators retain authoring
+discovery, and anonymous/restricted callers receive only the self link. Mixed
+credentials follow the same per-identity rules as their target routes. HTTP
+regressions cover these callers and follow the advertised read links. This
+resolves the minor follow-up from the 2026-10-30 delivery-key review.
 
 ### ProblemDetails Error Catalog
 

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.DependencyInjection;
 using TemplarCMS.Api;
+using TemplarCMS.Api.Content;
 using TemplarCMS.Application.Content;
 using TemplarCMS.Domain.Content;
 using Xunit;
@@ -14,19 +15,19 @@ public sealed class ApiRootEndpointsTests
     public async Task GetAsync_ShouldReturnDiscoveryLinks_WhenOpenApiIsEnabled()
     {
         var result =
-            await ApiRootEndpoints.GetAsync(openApiEnabled: true);
+            await ApiRootEndpoints.GetAsync(openApiEnabled: true, canAuthor: true, canRead: true);
 
         var ok = Assert.IsType<Ok<ApiRootResponse>>(result);
         Assert.NotNull(ok.Value);
         Assert.Equal("TemplarCMS API", ok.Value.Name);
         Assert.Equal("v1", ok.Value.Version);
         Assert.Equal("/api/v1", ok.Value.Links.Self.Href);
-        Assert.Equal("/api/v1/templates", ok.Value.Links.Templates.Href);
-        Assert.Equal("/api/v1/field-types", ok.Value.Links.FieldTypes.Href);
-        Assert.Equal("/api/v1/content/root/branch?lang=en&version=1", ok.Value.Links.ContentRoot.Href);
-        Assert.Equal("/api/v1/content/root/children?lang=en&version=1", ok.Value.Links.ContentRootChildren.Href);
-        Assert.Equal("/api/v1/templates", ok.Value.Links.CreateTemplate.Href);
-        Assert.Equal("/api/v1/content", ok.Value.Links.CreateContent.Href);
+        Assert.Equal("/api/v1/templates", Assert.IsType<LinkResponse>(ok.Value.Links.Templates).Href);
+        Assert.Equal("/api/v1/field-types", Assert.IsType<LinkResponse>(ok.Value.Links.FieldTypes).Href);
+        Assert.Equal("/api/v1/content/root/branch?lang=en&version=1", Assert.IsType<LinkResponse>(ok.Value.Links.ContentRoot).Href);
+        Assert.Equal("/api/v1/content/root/children?lang=en&version=1", Assert.IsType<LinkResponse>(ok.Value.Links.ContentRootChildren).Href);
+        Assert.Equal("/api/v1/templates", Assert.IsType<LinkResponse>(ok.Value.Links.CreateTemplate).Href);
+        Assert.Equal("/api/v1/content", Assert.IsType<LinkResponse>(ok.Value.Links.CreateContent).Href);
         Assert.NotNull(ok.Value.Links.OpenApi);
         Assert.Equal("/openapi/v1.json", ok.Value.Links.OpenApi!.Href);
     }
@@ -35,7 +36,7 @@ public sealed class ApiRootEndpointsTests
     public async Task GetAsync_ShouldOmitOpenApiLink_WhenOpenApiIsDisabled()
     {
         var result =
-            await ApiRootEndpoints.GetAsync(openApiEnabled: false);
+            await ApiRootEndpoints.GetAsync(openApiEnabled: false, canAuthor: true, canRead: true);
 
         var ok = Assert.IsType<Ok<ApiRootResponse>>(result);
         Assert.NotNull(ok.Value);

@@ -1129,3 +1129,13 @@ requires a restart, with keys snapshotted before the first request. OpenAPI
 describes the key/cookie alternatives. No delivery schema migration is required.
 Rendered sample HTML, content-free discovery, and health remain public. No
 production deployment or live SQL Server rehearsal has been performed.
+
+# API discovery (2026-11-28)
+
+The public, content-free `/api/v1` root now filters links through the existing
+ReadContent and AuthorContent policies. Anonymous and restricted account-only
+callers receive the self link; delivery callers receive content-root children;
+unrestricted admins retain the full discovery set, with OpenAPI when enabled.
+Unavailable links are omitted rather than serialized as null. Mixed credentials
+use the target routes' existing eligibility rules, and responses remain
+private/no-store. This closes the deferred discovery-link follow-up.

@@ -4,6 +4,9 @@ using TemplarCMS.Domain.Content;
 using Microsoft.AspNetCore.Http.HttpResults;
 using TemplarCMS.Api.Content;
 using TemplarCMS.Api.PublicSite;
+using TemplarCMS.Api.Security;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace TemplarCMS.Api;
 
@@ -33,7 +36,12 @@ public static class ApiRootEndpoints
 
         endpoints.MapGet(
                 "/api/v1",
-                () => GetAsync(openApiEnabled))
+                async (HttpContext http, [FromServices] IAuthorizationService authorization) =>
+                {
+                    var authoring = await authorization.AuthorizeAsync(http.User, http, ApiAuthorizationPolicies.AuthorContent);
+                    var reading = await authorization.AuthorizeAsync(http.User, http, ApiAuthorizationPolicies.ReadContent);
+                    return await GetAsync(openApiEnabled, authoring.Succeeded, reading.Succeeded);
+                })
             .WithName("GetApiRoot")
             .AllowAnonymous()
             .WithTags("Discovery")
@@ -145,7 +153,7 @@ public static class ApiRootEndpoints
             cancellationToken);
     }
 
-    public static Task<Ok<ApiRootResponse>> GetAsync(bool openApiEnabled)
+    public static Task<Ok<ApiRootResponse>> GetAsync(bool openApiEnabled, bool canAuthor, bool canRead)
     {
         return Task.FromResult(
             TypedResults.Ok(
@@ -159,31 +167,31 @@ public static class ApiRootEndpoints
                         {
                             Href = "/api/v1"
                         },
-                        Templates = new LinkResponse
+                        Templates = canAuthor ? new LinkResponse
                         {
                             Href = "/api/v1/templates"
-                        },
-                        FieldTypes = new LinkResponse
+                        } : null,
+                        FieldTypes = canAuthor ? new LinkResponse
                         {
                             Href = "/api/v1/field-types"
-                        },
-                        ContentRoot = new LinkResponse
+                        } : null,
+                        ContentRoot = canAuthor ? new LinkResponse
                         {
                             Href = "/api/v1/content/root/branch?lang=en&version=1"
-                        },
-                        ContentRootChildren = new LinkResponse
+                        } : null,
+                        ContentRootChildren = canRead ? new LinkResponse
                         {
                             Href = "/api/v1/content/root/children?lang=en&version=1"
-                        },
-                        CreateTemplate = new LinkResponse
+                        } : null,
+                        CreateTemplate = canAuthor ? new LinkResponse
                         {
                             Href = "/api/v1/templates"
-                        },
-                        CreateContent = new LinkResponse
+                        } : null,
+                        CreateContent = canAuthor ? new LinkResponse
                         {
                             Href = "/api/v1/content"
-                        },
-                        OpenApi = openApiEnabled
+                        } : null,
+                        OpenApi = canAuthor && openApiEnabled
                             ? new LinkResponse
                             {
                                 Href = "/openapi/v1.json"
@@ -208,17 +216,24 @@ public sealed class ApiRootLinksResponse
 {
     public required LinkResponse Self { get; init; }
 
-    public required LinkResponse Templates { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LinkResponse? Templates { get; init; }
 
-    public required LinkResponse FieldTypes { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LinkResponse? FieldTypes { get; init; }
 
-    public required LinkResponse ContentRoot { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LinkResponse? ContentRoot { get; init; }
 
-    public required LinkResponse ContentRootChildren { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LinkResponse? ContentRootChildren { get; init; }
 
-    public required LinkResponse CreateTemplate { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LinkResponse? CreateTemplate { get; init; }
 
-    public required LinkResponse CreateContent { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LinkResponse? CreateContent { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LinkResponse? OpenApi { get; init; }
 }
